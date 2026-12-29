@@ -8,7 +8,7 @@ terraform {
 }
 
 provider "aws" {
-  region = "ap-south-1"
+  region = "ap-southeast-2"
 }
 
 variable "db_password" {
@@ -16,8 +16,13 @@ variable "db_password" {
   sensitive = true
 }
 
+# Latest Amazon Linux 2023 image
+data "aws_ssm_parameter" "al2023" {
+  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+}
+
 resource "aws_instance" "web" {
-  ami           = "ami-0edd0480cb423ddb7"
+  ami           = data.aws_ssm_parameter.al2023.value
   instance_type = "t3.micro"
 
   tags = {
@@ -42,8 +47,8 @@ resource "aws_s3_bucket" "bucket" {
   bucket_prefix = "assignment3-"
 }
 
-output "ec2_public_ip" {
-  value = aws_instance.web.public_ip
+output "ec2_instance_id" {
+  value = aws_instance.web.id
 }
 
 output "rds_endpoint" {
